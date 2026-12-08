@@ -34,13 +34,13 @@
     map.addControl(new maplibregl.NavigationControl());
 
     map.on('load', () => {
-      map.addSource('boundary', { type: 'geojson', data: 'data/boundary.geojson' });
+      map.addSource('boundary', { type: 'geojson', data: 'BigSurTrails.geojson' });
       map.addLayer({
         id: 'boundary-line', type: 'line', source: 'boundary',
         paint: { 'line-color': '#1c7ed6', 'line-width': 2 }
       });
 
-      map.addSource('points', { type: 'geojson', data: 'data/points.geojson' });
+      map.addSource('points', { type: 'geojson', data: 'BigSurCampsitesAndPeaks.geojson' });
       map.addLayer({
         id: 'points-circle', type: 'circle', source: 'points',
         paint: { 'circle-radius': 6, 'circle-color': '#d9480f' }
