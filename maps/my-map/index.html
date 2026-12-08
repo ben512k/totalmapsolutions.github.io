@@ -26,11 +26,26 @@
 
   <script>
     const map = new maplibregl.Map({
-      container: 'map',
-      style: 'https://demotiles.maplibre.org/style.json', // placeholder basemap, see below
-      center: [-117.2, 33.9],
-      zoom: 10
-    });
+  container: 'map',
+  style: {
+    version: 8,
+    sources: {
+      hillshade: {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        maxzoom: 16,
+        attribution: 'Tiles &copy; Esri'
+      }
+    },
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': '#f2efe9' } },
+      { id: 'hillshade', type: 'raster', source: 'hillshade' }
+    ]
+  },
+  center: [-121.6, 36.2],
+  zoom: 9
+});
     map.addControl(new maplibregl.NavigationControl());
 
     map.on('load', () => {
