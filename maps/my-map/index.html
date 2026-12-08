@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>My Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    body { margin: 0; }
+    #map { position: absolute; inset: 0; }
+    .legend {
+      position: absolute; bottom: 24px; left: 12px; z-index: 1;
+      background: #fff; padding: 10px 12px; border-radius: 6px;
+      font: 13px sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    }
+    .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="legend">
+    <div><i style="background:#d9480f"></i>Sites</div>
+    <div><i style="background:#1c7ed6"></i>Boundary</div>
+  </div>
+
+  <script>
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://demotiles.maplibre.org/style.json', // placeholder basemap, see below
+      center: [-117.2, 33.9],
+      zoom: 10
+    });
+    map.addControl(new maplibregl.NavigationControl());
+
+    map.on('load', () => {
+      map.addSource('boundary', { type: 'geojson', data: 'data/boundary.geojson' });
+      map.addLayer({
+        id: 'boundary-line', type: 'line', source: 'boundary',
+        paint: { 'line-color': '#1c7ed6', 'line-width': 2 }
+      });
+
+      map.addSource('points', { type: 'geojson', data: 'data/points.geojson' });
+      map.addLayer({
+        id: 'points-circle', type: 'circle', source: 'points',
+        paint: { 'circle-radius': 6, 'circle-color': '#d9480f' }
+      });
+
+      map.on('click', 'points-circle', (e) => {
+        const props = e.features[0].properties;
+        new maplibregl.Popup()
+          .setLngLat(e.lngLat)
+          .setHTML(`<strong>${props.name}</strong>`) // use one of your attribute fields
+          .addTo(map);
+      });
+      map.on('mouseenter', 'points-circle', () => map.getCanvas().style.cursor = 'pointer');
+      map.on('mouseleave', 'points-circle', () => map.getCanvas().style.cursor = '');
+    });
+  </script>
+</body>
+</html>
