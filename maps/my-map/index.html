@@ -22,6 +22,9 @@
       background: #aa5f18;
       -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
       mask: url(/maps/my-map/campground.png) center / contain no-repeat;
+      /* black outline around the masked shape */
+      filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)
+              drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
     }
     .legend .line {
       width: 16px; height: 0; margin-right: 8px;
@@ -103,32 +106,58 @@
       ctx.stroke();
     }
 
-    // Loads a PNG, scales it to fit a 48x48 canvas, optionally recolors it,
-    // and registers it as a map icon. If a file fails, the console names it
-    // and the rest of the map still draws.
-    async function addPngIcon(name, url, size = 48, tint = null) {
+    // Loads a PNG, scales it to fit a 48x48 canvas, optionally recolors it and
+    // adds an outline, then registers it as a map icon. If a file fails, the
+    // console names it and the rest of the map still draws.
+    async function addPngIcon(name, url, size = 48, tint = null, outline = 0, outlineColor = '#000000') {
       try {
         const result = await map.loadImage(url);
         const src = result.data; // an <img> element
-        const scale = Math.min(size / src.width, size / src.height);
+
+        // Leave room around the icon so the outline isn't clipped
+        const inner = size - outline * 2;
+        const scale = Math.min(inner / src.width, inner / src.height);
         const w = Math.round(src.width * scale);
         const h = Math.round(src.height * scale);
 
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(src, (size - w) / 2, (size - h) / 2, w, h); // centered, keeps proportions
-
-        // Recolor: keep the icon's shape, replace its color
+        // 1. The icon shape, centered, optionally recolored
+        const shape = document.createElement('canvas');
+        shape.width = size;
+        shape.height = size;
+        const sctx = shape.getContext('2d');
+        sctx.drawImage(src, (size - w) / 2, (size - h) / 2, w, h);
         if (tint) {
-          ctx.globalCompositeOperation = 'source-in';
-          ctx.fillStyle = tint;
-          ctx.fillRect(0, 0, size, size);
-          ctx.globalCompositeOperation = 'source-over';
+          sctx.globalCompositeOperation = 'source-in';
+          sctx.fillStyle = tint;
+          sctx.fillRect(0, 0, size, size);
+          sctx.globalCompositeOperation = 'source-over';
         }
 
-        map.addImage(name, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
+        // 2. Final canvas: outline first, then the colored shape on top
+        const out = document.createElement('canvas');
+        out.width = size;
+        out.height = size;
+        const octx = out.getContext('2d');
+
+        if (outline > 0) {
+          const silhouette = document.createElement('canvas');
+          silhouette.width = size;
+          silhouette.height = size;
+          const ictx = silhouette.getContext('2d');
+          ictx.drawImage(shape, 0, 0);
+          ictx.globalCompositeOperation = 'source-in';
+          ictx.fillStyle = outlineColor;
+          ictx.fillRect(0, 0, size, size);
+
+          // Stamp the silhouette in a ring of offsets to build the outline
+          for (let a = 0; a < 360; a += 15) {
+            const rad = a * Math.PI / 180;
+            octx.drawImage(silhouette, Math.cos(rad) * outline, Math.sin(rad) * outline);
+          }
+        }
+        octx.drawImage(shape, 0, 0);
+
+        map.addImage(name, octx.getImageData(0, 0, size, size), { pixelRatio: 2 });
       } catch (err) {
         console.error('Could not load ' + url + ':', err);
       }
@@ -137,7 +166,8 @@
     map.on('load', async () => {
       // Icons
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
-      await addPngIcon('tent', '/maps/my-map/campground.png', 48, '#aa5f18');
+      // Tent: tinted brown with a 2px black outline
+      await addPngIcon('tent', '/maps/my-map/campground.png', 48, '#aa5f18', 2, '#000000');
       await addPngIcon('trailhead', '/maps/my-map/Trailhead.png');
 
       // ---- Wilderness boundary (drawn first so it sits underneath everything else) ----
@@ -198,7 +228,7 @@
         ],
         layout: {
           'icon-image': 'tent',
-          'icon-size': 1,
+          'icon-size': 0.8,
           'icon-allow-overlap': true
         }
       });
@@ -226,7 +256,7 @@
         id: 'major-campsites', type: 'symbol', source: 'major-campsites',
         layout: {
           'icon-image': 'tent',
-          'icon-size': 1,
+          'icon-size': 0.8,
           'icon-allow-overlap': true
         }
       });
