@@ -24,8 +24,8 @@
     .legend .camp {
       width: 16px; height: 16px; margin-right: 8px;
       background: #a67c52;
-      -webkit-mask: url(/maps/my-map/campground.svg) center / contain no-repeat;
-      mask: url(/maps/my-map/campground.svg) center / contain no-repeat;
+      -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
+      mask: url(/maps/my-map/campground.png) center / contain no-repeat;
     }
     .legend .wild {
       width: 14px; height: 10px; margin-right: 8px;
@@ -137,7 +137,7 @@
 
     map.on('load', async () => {
       // Icons
-      map.addImage('tent', await loadSvgIcon('/maps/my-map/campground.svg', '#a67c52'), { pixelRatio: 2 });
+      map.addImage('tent', await loadSvgIcon('/maps/my-map/campground.png', '#a67c52'), { pixelRatio: 2 });
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
       const trailheadImg = await map.loadImage('/maps/my-map/trailhead.png');
       map.addImage('trailhead', trailheadImg.data);
