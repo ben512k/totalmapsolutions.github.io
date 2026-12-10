@@ -41,7 +41,7 @@
   <div id="map"></div>
   <div class="legend">
     <div><span class="camp"></span>Campsites</div>
-    <div><img src="/maps/my-map/Pictograms-nps-trailhead.svg.webp" alt="">Trailheads</div>
+    <div><img src="/maps/my-map/Trailhead.png" alt="">Trailheads</div>
     <div>
       <svg viewBox="0 0 48 48">
         <polygon points="24,6 4,42 44,42" fill="#7048e8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
@@ -139,7 +139,7 @@
       // Icons
       map.addImage('tent', await loadSvgIcon('/maps/my-map/campground.png', '#a67c52'), { pixelRatio: 2 });
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
-      const trailheadImg = await map.loadImage('/maps/my-map/Pictograms-nps-trailhead.svg.webp');
+      const trailheadImg = await map.loadImage('/maps/my-map/Trailhead.png');
       map.addImage('trailhead', trailheadImg.data);
 
       // ---- Wilderness boundary (drawn first so it sits underneath everything else) ----
