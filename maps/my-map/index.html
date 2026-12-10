@@ -35,7 +35,7 @@
   <div id="map"></div>
   <div class="legend">
     <div><img src="/maps/my-map/campground.png" alt="">Campsites</div>
-    <div><img src="/maps/my-map/trailhead.png" alt="">Trailheads</div>
+    <div><img src="/maps/my-map/Trailhead.png" alt="">Trailheads</div>
     <div>
       <svg viewBox="0 0 48 48">
         <polygon points="24,6 4,42 44,42" fill="#7048e8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
@@ -97,12 +97,23 @@
       ctx.stroke();
     }
 
-    // Loads a PNG and registers it as a map icon.
+    // Loads a PNG, scales it to fit a 48x48 canvas, and registers it as a map icon.
     // If a file fails, the console names it and the rest of the map still draws.
-    async function addPngIcon(name, url) {
+    async function addPngIcon(name, url, size = 48) {
       try {
-        const img = await map.loadImage(url);
-        map.addImage(name, img.data);
+        const result = await map.loadImage(url);
+        const src = result.data; // an <img> element
+        const scale = Math.min(size / src.width, size / src.height);
+        const w = Math.round(src.width * scale);
+        const h = Math.round(src.height * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(src, (size - w) / 2, (size - h) / 2, w, h); // centered, keeps proportions
+
+        map.addImage(name, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
       } catch (err) {
         console.error('Could not load ' + url + ':', err);
       }
@@ -112,7 +123,7 @@
       // Icons
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
       await addPngIcon('tent', '/maps/my-map/campground.png');
-      await addPngIcon('trailhead', '/maps/my-map/trailhead.png');
+      await addPngIcon('trailhead', '/maps/my-map/Trailhead.png');
 
       // ---- Wilderness boundary (drawn first so it sits underneath everything else) ----
       map.addSource('wilderness', { type: 'geojson', data: '/maps/my-map/BigSurWildernessBoundary.geojson' });
