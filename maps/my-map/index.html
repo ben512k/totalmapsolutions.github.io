@@ -17,6 +17,12 @@
     .legend div { display: flex; align-items: center; margin: 3px 0; }
     .legend svg { width: 16px; height: 16px; margin-right: 8px; }
     .legend img { width: 16px; height: 16px; margin-right: 8px; object-fit: contain; }
+    .legend .camp {
+      width: 16px; height: 16px; margin-right: 8px;
+      background: #aa5f18;
+      -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
+      mask: url(/maps/my-map/campground.png) center / contain no-repeat;
+    }
     .legend .line {
       width: 16px; height: 0; margin-right: 8px;
       border-top: 2px dashed #ab8044;
@@ -34,7 +40,7 @@
 <body>
   <div id="map"></div>
   <div class="legend">
-    <div><img src="/maps/my-map/campground.png" alt="">Campsites</div>
+    <div><span class="camp"></span>Campsites</div>
     <div><img src="/maps/my-map/Trailhead.png" alt="">Trailheads</div>
     <div>
       <svg viewBox="0 0 48 48">
@@ -97,9 +103,10 @@
       ctx.stroke();
     }
 
-    // Loads a PNG, scales it to fit a 48x48 canvas, and registers it as a map icon.
-    // If a file fails, the console names it and the rest of the map still draws.
-    async function addPngIcon(name, url, size = 48) {
+    // Loads a PNG, scales it to fit a 48x48 canvas, optionally recolors it,
+    // and registers it as a map icon. If a file fails, the console names it
+    // and the rest of the map still draws.
+    async function addPngIcon(name, url, size = 48, tint = null) {
       try {
         const result = await map.loadImage(url);
         const src = result.data; // an <img> element
@@ -113,6 +120,14 @@
         const ctx = canvas.getContext('2d');
         ctx.drawImage(src, (size - w) / 2, (size - h) / 2, w, h); // centered, keeps proportions
 
+        // Recolor: keep the icon's shape, replace its color
+        if (tint) {
+          ctx.globalCompositeOperation = 'source-in';
+          ctx.fillStyle = tint;
+          ctx.fillRect(0, 0, size, size);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
         map.addImage(name, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
       } catch (err) {
         console.error('Could not load ' + url + ':', err);
@@ -122,7 +137,7 @@
     map.on('load', async () => {
       // Icons
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
-      await addPngIcon('tent', '/maps/my-map/campground.png');
+      await addPngIcon('tent', '/maps/my-map/campground.png', 48, '#aa5f18');
       await addPngIcon('trailhead', '/maps/my-map/Trailhead.png');
 
       // ---- Wilderness boundary (drawn first so it sits underneath everything else) ----
