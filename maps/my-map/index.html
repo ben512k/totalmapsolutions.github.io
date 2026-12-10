@@ -21,12 +21,6 @@
       width: 16px; height: 0; margin-right: 8px;
       border-top: 2px dashed #ab8044;
     }
-    .legend .camp {
-      width: 16px; height: 16px; margin-right: 8px;
-      background: #a67c52;
-      -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
-      mask: url(/maps/my-map/campground.png) center / contain no-repeat;
-    }
     .legend .wild {
       width: 14px; height: 10px; margin-right: 8px;
       border: 3px solid #000; background: transparent;
@@ -40,8 +34,8 @@
 <body>
   <div id="map"></div>
   <div class="legend">
-    <div><span class="camp"></span>Campsites</div>
-    <div><img src="/maps/my-map/Trailhead.png" alt="">Trailheads</div>
+    <div><img src="/maps/my-map/campground.png" alt="">Campsites</div>
+    <div><img src="/maps/my-map/trailhead.png" alt="">Trailheads</div>
     <div>
       <svg viewBox="0 0 48 48">
         <polygon points="24,6 4,42 44,42" fill="#7048e8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
@@ -50,7 +44,7 @@
     </div>
     <div><span class="line"></span>Trails</div>
     <div><span class="wild"></span>Big Sur Wilderness</div>
-    <div><span class="closed"></span>Closed Area</div>
+    <div><span class="closed"></span>Closed Area Hoove</div>
   </div>
 
   <script>
@@ -103,44 +97,21 @@
       ctx.stroke();
     }
 
-    // Loads an SVG, recolors it, and returns pixel data for map.addImage
-    async function loadSvgIcon(url, color, size = 48) {
-      const text = await (await fetch(url)).text();
-      const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-      const svg = doc.documentElement;
-
-      // Work out the icon's proportions from its viewBox
-      const vb = (svg.getAttribute('viewBox') || '0 0 24 24').split(/[\s,]+/).map(Number);
-      const aspect = vb[2] / vb[3];
-      const w = aspect >= 1 ? size : Math.round(size * aspect);
-      const h = aspect >= 1 ? Math.round(size / aspect) : size;
-
-      svg.setAttribute('width', w);
-      svg.setAttribute('height', h);
-      svg.setAttribute('fill', color);
-
-      const blobUrl = URL.createObjectURL(
-        new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' })
-      );
-      const img = new Image();
-      img.src = blobUrl;
-      await img.decode();
-
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h); // centered
-      URL.revokeObjectURL(blobUrl);
-      return ctx.getImageData(0, 0, size, size);
+    // Loads a PNG and registers it as a map icon
+    async function addPngIcon(name, url) {
+      try {
+        const img = await map.loadImage(url);
+        map.addImage(name, img.data);
+      } catch (err) {
+        console.error('Could not load ' + url + ':', err);
+      }
     }
 
     map.on('load', async () => {
-      // Icons
-      map.addImage('tent', await loadSvgIcon('/maps/my-map/campground.png', '#a67c52'), { pixelRatio: 2 });
+      // Icons (a missing file won't stop the rest of the map from drawing)
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
-      const trailheadImg = await map.loadImage('/maps/my-map/Trailhead.png');
-      map.addImage('trailhead', trailheadImg.data);
+      await addPngIcon('tent', '/maps/my-map/campground.png');
+      await addPngIcon('trailhead', '/maps/my-map/trailhead.png');
 
       // ---- Wilderness boundary (drawn first so it sits underneath everything else) ----
       map.addSource('wilderness', { type: 'geojson', data: '/maps/my-map/BigSurWildernessBoundary.geojson' });
