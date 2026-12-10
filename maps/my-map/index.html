@@ -14,62 +14,160 @@
       background: #fff; padding: 10px 12px; border-radius: 6px;
       font: 13px sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.3);
     }
-    .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; }
+    .legend div { display: flex; align-items: center; margin: 3px 0; }
+    .legend svg { width: 16px; height: 16px; margin-right: 8px; }
+    .legend .line { width: 16px; height: 3px; margin-right: 8px; background: #1c7ed6; }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <div class="legend">
-    <div><i style="background:#d9480f"></i>Sites</div>
-    <div><i style="background:#1c7ed6"></i>Boundary</div>
+    <div>
+      <svg viewBox="0 0 48 48">
+        <polygon points="24,8 4,38 44,38" fill="#8b5a2b" stroke="#4e3418" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="24,22 17,38 31,38" fill="#4e3418"/>
+      </svg>
+      Campsites
+    </div>
+    <div>
+      <svg viewBox="0 0 48 48">
+        <polygon points="24,6 4,42 44,42" fill="#7048e8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+      Peaks
+    </div>
+    <div><span class="line"></span>Trails</div>
   </div>
 
   <script>
     const map = new maplibregl.Map({
-  container: 'map',
-  style: {
-    version: 8,
-    sources: {
-      hillshade: {
-        type: 'raster',
-        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],
-        tileSize: 256,
-        maxzoom: 16,
-        attribution: 'Tiles &copy; Esri'
-      }
-    },
-    layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': '#f2efe9' } },
-      { id: 'hillshade', type: 'raster', source: 'hillshade' }
-    ]
-  },
-  center: [-121.6, 36.2],
-  zoom: 9
-});
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          hillshade: {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            maxzoom: 16,
+            attribution: 'Tiles &copy; Esri'
+          }
+        },
+        layers: [
+          { id: 'background', type: 'background', paint: { 'background-color': '#f2efe9' } },
+          { id: 'hillshade', type: 'raster', source: 'hillshade' }
+        ]
+      },
+      center: [-121.6, 36.2],
+      zoom: 9
+    });
     map.addControl(new maplibregl.NavigationControl());
 
+    // Draws a 48x48 icon on a canvas and returns its pixel data
+    function makeIcon(draw) {
+      const size = 48;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      draw(ctx);
+      return ctx.getImageData(0, 0, size, size);
+    }
+
+    // Brown tent: brown triangle with a darker door opening
+    function drawTent(ctx) {
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(24, 8);
+      ctx.lineTo(4, 38);
+      ctx.lineTo(44, 38);
+      ctx.closePath();
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#4e3418';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(24, 22);
+      ctx.lineTo(17, 38);
+      ctx.lineTo(31, 38);
+      ctx.closePath();
+      ctx.fillStyle = '#4e3418';
+      ctx.fill();
+    }
+
+    // Purple triangle with a black outline
+    function drawPeak(ctx) {
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(24, 6);
+      ctx.lineTo(4, 42);
+      ctx.lineTo(44, 42);
+      ctx.closePath();
+      ctx.fillStyle = '#7048e8';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+    }
+
     map.on('load', () => {
-      map.addSource('boundary', { type: 'geojson', data: '/maps/my-map/BigSurTrails.geojson' });
+      map.addImage('tent', makeIcon(drawTent), { pixelRatio: 2 });
+      map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
+
+      // Trails
+      map.addSource('trails', { type: 'geojson', data: '/maps/my-map/BigSurTrails.geojson' });
       map.addLayer({
-        id: 'boundary-line', type: 'line', source: 'boundary',
+        id: 'trails-line', type: 'line', source: 'trails',
         paint: { 'line-color': '#1c7ed6', 'line-width': 2 }
       });
 
+      // Campsites and peaks share one source
       map.addSource('points', { type: 'geojson', data: '/maps/my-map/BigSurCampsitesAndPeaks.geojson' });
+
+      // Campsites: tourism = 'camp_site' AND name is not null/empty
       map.addLayer({
-        id: 'points-circle', type: 'circle', source: 'points',
-        paint: { 'circle-radius': 6, 'circle-color': '#d9480f' }
+        id: 'campsites', type: 'symbol', source: 'points',
+        filter: ['all',
+          ['==', ['get', 'tourism'], 'camp_site'],
+          ['to-boolean', ['get', 'name']]
+        ],
+        layout: {
+          'icon-image': 'tent',
+          'icon-size': 1,
+          'icon-allow-overlap': true
+        }
       });
 
-      map.on('click', 'points-circle', (e) => {
-        const props = e.features[0].properties;
-        new maplibregl.Popup()
-          .setLngLat(e.lngLat)
-          .setHTML(`<strong>${props.name}</strong>`) // use one of your attribute fields
-          .addTo(map);
+      // Peaks: (natural = 'peak' OR operator = 'peak') AND name is not null/empty
+      map.addLayer({
+        id: 'peaks', type: 'symbol', source: 'points',
+        filter: ['all',
+          ['any',
+            ['==', ['get', 'natural'], 'peak'],
+            ['==', ['get', 'operator'], 'peak']
+          ],
+          ['to-boolean', ['get', 'name']]
+        ],
+        layout: {
+          'icon-image': 'peak',
+          'icon-size': 1,
+          'icon-allow-overlap': true
+        }
       });
-      map.on('mouseenter', 'points-circle', () => map.getCanvas().style.cursor = 'pointer');
-      map.on('mouseleave', 'points-circle', () => map.getCanvas().style.cursor = '');
+
+      // Popups and pointer cursor for both point layers
+      ['campsites', 'peaks'].forEach(layer => {
+        map.on('click', layer, (e) => {
+          const props = e.features[0].properties;
+          new maplibregl.Popup()
+            .setLngLat(e.lngLat)
+            .setHTML(`<strong>${props.name}</strong>`)
+            .addTo(map);
+        });
+        map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer');
+        map.on('mouseleave', layer, () => map.getCanvas().style.cursor = '');
+      });
     });
   </script>
 </body>
