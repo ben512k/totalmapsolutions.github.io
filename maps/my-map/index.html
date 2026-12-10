@@ -44,7 +44,7 @@
     </div>
     <div><span class="line"></span>Trails</div>
     <div><span class="wild"></span>Big Sur Wilderness</div>
-    <div><span class="closed"></span>Closed Area Hoove</div>
+    <div><span class="closed"></span>Closed Area</div>
   </div>
 
   <script>
@@ -97,7 +97,8 @@
       ctx.stroke();
     }
 
-    // Loads a PNG and registers it as a map icon
+    // Loads a PNG and registers it as a map icon.
+    // If a file fails, the console names it and the rest of the map still draws.
     async function addPngIcon(name, url) {
       try {
         const img = await map.loadImage(url);
@@ -108,7 +109,7 @@
     }
 
     map.on('load', async () => {
-      // Icons (a missing file won't stop the rest of the map from drawing)
+      // Icons
       map.addImage('peak', makeIcon(drawPeak), { pixelRatio: 2 });
       await addPngIcon('tent', '/maps/my-map/campground.png');
       await addPngIcon('trailhead', '/maps/my-map/trailhead.png');
