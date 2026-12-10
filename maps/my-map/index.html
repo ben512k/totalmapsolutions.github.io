@@ -17,15 +17,22 @@
     .legend div { display: flex; align-items: center; margin: 3px 0; }
     .legend svg { width: 16px; height: 16px; margin-right: 8px; }
     .legend img { width: 16px; height: 16px; margin-right: 8px; object-fit: contain; }
-    .legend .camp {
+
+    /* Campsite swatch: the outline goes on the wrapper, because a filter on the
+       masked element itself gets clipped by the mask */
+    .legend .camp-wrap {
+      display: flex; align-items: center; justify-content: center;
       width: 16px; height: 16px; margin-right: 8px;
-      background: #aa5f18;
-      -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
-      mask: url(/maps/my-map/campground.png) center / contain no-repeat;
-      /* black outline around the masked shape */
       filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)
               drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
     }
+    .legend .camp {
+      width: 13px; height: 13px;
+      background: #aa5f18;
+      -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
+      mask: url(/maps/my-map/campground.png) center / contain no-repeat;
+    }
+
     .legend .line {
       width: 16px; height: 0; margin-right: 8px;
       border-top: 2px dashed #ab8044;
@@ -43,7 +50,7 @@
 <body>
   <div id="map"></div>
   <div class="legend">
-    <div><span class="camp"></span>Campsites</div>
+    <div><span class="camp-wrap"><span class="camp"></span></span>Campsites</div>
     <div><img src="/maps/my-map/Trailhead.png" alt="">Trailheads</div>
     <div>
       <svg viewBox="0 0 48 48">
@@ -228,7 +235,7 @@
         ],
         layout: {
           'icon-image': 'tent',
-          'icon-size': 0.8,
+          'icon-size': 0.7,
           'icon-allow-overlap': true
         }
       });
@@ -256,7 +263,7 @@
         id: 'major-campsites', type: 'symbol', source: 'major-campsites',
         layout: {
           'icon-image': 'tent',
-          'icon-size': 0.8,
+          'icon-size': 0.7,
           'icon-allow-overlap': true
         }
       });
