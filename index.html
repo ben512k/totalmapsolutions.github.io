@@ -12,6 +12,62 @@
             color: white;
             text-shadow: 2px 2px 4px #000000, -2px -2px 4px #000000, 2px -2px 4px #000000, -2px 2px 4px #000000;
         }
+
+        /* ---- Sample Work: sub-section headings ---- */
+        .sample-subhead {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #000;
+            margin: 40px 0 20px;
+        }
+
+        /* ---- Interactive map cards: same box as ".portfolio-item img" in styles.css ---- */
+        .map-embed {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            aspect-ratio: 1.41 / 1;
+            margin: 0 auto;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fff;
+            overflow: hidden;
+        }
+        .map-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .map-embed .fs-btn {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.92);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font: 600 12px sans-serif;
+            text-decoration: none;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        }
+        .map-embed .fs-btn:hover {
+            background: #fff;
+        }
+
+        /* Mobile: same override the political maps use */
+        @media (max-width: 768px) {
+            .map-embed {
+                max-width: 100%;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 
@@ -79,6 +135,55 @@
 
     <section id="sample_work">
         <h2>SAMPLE WORK</h2>
+
+        <!-- ================= INTERACTIVE MAPS ================= -->
+        <h3 class="sample-subhead">Interactive Maps</h3>
+        <div class="portfolio">
+            <!-- Interactive Map 1: Big Sur Fire Closure -->
+            <div class="portfolio-item">
+                <div class="map-embed">
+                    <iframe src="/maps/my-map/" title="Big Sur Fire Closure interactive map" loading="lazy"></iframe>
+                    <a class="fs-btn" href="/maps/my-map/" target="_blank" rel="noopener">&#x26F6; Full screen</a>
+                </div>
+            </div>
+            <!-- Interactive Map 2: Satellite -->
+            <div class="portfolio-item">
+                <div class="map-embed">
+                    <iframe src="/maps/satellite/" title="Satellite interactive map" loading="lazy"></iframe>
+                    <a class="fs-btn" href="/maps/satellite/" target="_blank" rel="noopener">&#x26F6; Full screen</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= INFRASTRUCTURE AND SOCIAL MAPS ================= -->
+        <h3 class="sample-subhead">Infrastructure and Social Maps</h3>
+        <div class="portfolio">
+            <!-- To use: upload your image to the images folder, then change the file
+                 name in both href and src, and the alt text -->
+            <div class="portfolio-item">
+                <a href="images/Infrastructure Map 1.png" target="_blank" onclick="event.stopPropagation(); return true;">
+                    <img src="images/Infrastructure Map 1.png" alt="Infrastructure Map 1" class="portfolio-img">
+                </a>
+            </div>
+            <div class="portfolio-item">
+                <a href="images/Infrastructure Map 2.png" target="_blank" onclick="event.stopPropagation(); return true;">
+                    <img src="images/Infrastructure Map 2.png" alt="Infrastructure Map 2" class="portfolio-img">
+                </a>
+            </div>
+            <div class="portfolio-item">
+                <a href="images/Infrastructure Map 3.png" target="_blank" onclick="event.stopPropagation(); return true;">
+                    <img src="images/Infrastructure Map 3.png" alt="Infrastructure Map 3" class="portfolio-img">
+                </a>
+            </div>
+            <div class="portfolio-item">
+                <a href="images/Infrastructure Map 4.png" target="_blank" onclick="event.stopPropagation(); return true;">
+                    <img src="images/Infrastructure Map 4.png" alt="Infrastructure Map 4" class="portfolio-img">
+                </a>
+            </div>
+        </div>
+
+        <!-- ================= POLITICAL AND ELECTION MAPS ================= -->
+        <h3 class="sample-subhead">Political and Election Maps</h3>
         <div class="portfolio">
             <!-- Portfolio Item 1 -->
             <div class="portfolio-item">
