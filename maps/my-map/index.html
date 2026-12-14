@@ -23,15 +23,40 @@
       background: #fff; padding: 10px 12px; border-radius: 6px;
       font: 13px sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.3);
     }
-    .legend div { display: flex; align-items: center; margin: 3px 0; }
-    .legend svg { width: 16px; height: 16px; margin-right: 8px; }
-    .legend img { width: 16px; height: 16px; margin-right: 8px; object-fit: contain; }
+    .legend div { display: flex; align-items: center; margin: 4px 0; }
+    .legend .sw {
+      flex: 0 0 22px; width: 22px; height: 16px; margin-right: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .legend svg { width: 16px; height: 16px; }
+    .legend img { width: 16px; height: 16px; object-fit: contain; }
+
+    /* Boundary swatches */
+    .legend .wild {
+      width: 20px; height: 13px; box-sizing: border-box;
+      border: 2.5px solid #000; background: #fff;
+    }
+    .legend .closed {
+      width: 20px; height: 13px; box-sizing: border-box;
+      border: 2px solid #000; background: #b5b5b5;
+    }
+
+    /* Highway 1: gray pill with a black outline */
+    .legend .hwy {
+      width: 22px; height: 7px; box-sizing: border-box;
+      border: 2px solid #000; border-radius: 6px; background: #8c8c8c;
+    }
+
+    .legend .trail {
+      width: 22px; height: 0;
+      border-top: 2px dashed #ab8044;
+    }
 
     /* Campsite swatch: the outline goes on the wrapper, because a filter on the
        masked element itself gets clipped by the mask */
     .legend .camp-wrap {
       display: flex; align-items: center; justify-content: center;
-      width: 16px; height: 16px; margin-right: 8px;
+      width: 16px; height: 16px;
       filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)
               drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
     }
@@ -41,36 +66,26 @@
       -webkit-mask: url(/maps/my-map/campground.png) center / contain no-repeat;
       mask: url(/maps/my-map/campground.png) center / contain no-repeat;
     }
-
-    .legend .line {
-      width: 16px; height: 0; margin-right: 8px;
-      border-top: 2px dashed #ab8044;
-    }
-    .legend .wild {
-      width: 14px; height: 10px; margin-right: 8px;
-      border: 3px solid #000; background: transparent;
-    }
-    .legend .closed {
-      width: 14px; height: 10px; margin-right: 8px;
-      border: 1.5px solid #000; background: rgba(128,128,128,.6);
-    }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <h1 class="title">Big Sur Fire Closure</h1>
   <div class="legend">
-    <div><span class="camp-wrap"><span class="camp"></span></span>Campsites</div>
-    <div><img src="/maps/my-map/Trailhead.png" alt="">Trailheads</div>
+    <div><span class="sw"><span class="wild"></span></span>Wilderness Boundary</div>
+    <div><span class="sw"><span class="closed"></span></span>Closed Areas</div>
+    <div><span class="sw"><span class="hwy"></span></span>U.S. Highway 1</div>
+    <div><span class="sw"><span class="trail"></span></span>Trails</div>
+    <div><span class="sw"><img src="/maps/my-map/Trailhead.png" alt=""></span>Trailheads</div>
+    <div><span class="sw"><span class="camp-wrap"><span class="camp"></span></span></span>Campsites</div>
     <div>
-      <svg viewBox="0 0 48 48">
-        <polygon points="24,6 4,42 44,42" fill="#7048e8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
-      </svg>
-      Peaks
+      <span class="sw">
+        <svg viewBox="0 0 48 48">
+          <polygon points="24,6 4,42 44,42" fill="#7048e8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      Mountain Peaks
     </div>
-    <div><span class="line"></span>Trails</div>
-    <div><span class="wild"></span>Big Sur Wilderness</div>
-    <div><span class="closed"></span>Closed Area</div>
   </div>
 
   <script>
@@ -113,7 +128,7 @@
           }
         ]
       },
-      center: [-121.538937, 36.125198],
+      center: [-121.6, 36.2],
       zoom: 9
     });
     map.addControl(new maplibregl.NavigationControl());
@@ -208,7 +223,10 @@
       await addPngIcon('tent', '/maps/my-map/campground.png', 48, '#aa5f18', 2, '#000000');
       await addPngIcon('trailhead', '/maps/my-map/Trailhead.png');
 
-      // ---- Wilderness boundary (drawn first so it sits underneath everything else) ----
+      // Layers are added from the bottom of the stack to the top:
+      // boundaries < trails < Highway 1 < trailheads < peaks < campsites
+
+      // ---- 1. Wilderness boundary (lowest) ----
       map.addSource('wilderness', { type: 'geojson', data: '/maps/my-map/BigSurWildernessBoundary.geojson' });
 
       // ANSICODE = 'Closed': gray fill at 60% opacity
@@ -232,7 +250,7 @@
         paint: { 'line-color': '#000000', 'line-width': 3 }
       });
 
-      // ---- Trails (dashed) ----
+      // ---- 2. Trails (dashed) ----
       map.addSource('trails', { type: 'geojson', data: '/maps/my-map/BigSurTrails.geojson' });
       map.addLayer({
         id: 'trails-line', type: 'line', source: 'trails',
@@ -243,7 +261,20 @@
         }
       });
 
-      // ---- Trailheads (visible, not clickable) ----
+      // ---- 3. Highway 1: black outline underneath, gray line on top ----
+      map.addSource('highway1', { type: 'geojson', data: '/maps/my-map/highway%201.geojson' });
+      map.addLayer({
+        id: 'highway1-casing', type: 'line', source: 'highway1',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#000000', 'line-width': 6 }
+      });
+      map.addLayer({
+        id: 'highway1-line', type: 'line', source: 'highway1',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#8c8c8c', 'line-width': 3 }
+      });
+
+      // ---- 4. Trailheads (visible, not clickable) ----
       map.addSource('trailheads', { type: 'geojson', data: '/maps/my-map/BigSurTrailheads.geojson' });
       map.addLayer({
         id: 'trailheads', type: 'symbol', source: 'trailheads',
@@ -254,22 +285,8 @@
         }
       });
 
-      // ---- Campsites and peaks (shared source) ----
+      // ---- 5. Peaks (shares a source with campsites) ----
       map.addSource('points', { type: 'geojson', data: '/maps/my-map/BigSurCampsitesAndPeaks.geojson' });
-
-      // Campsites: tourism = 'camp_site' AND name is not null/empty
-      map.addLayer({
-        id: 'campsites', type: 'symbol', source: 'points',
-        filter: ['all',
-          ['==', ['get', 'tourism'], 'camp_site'],
-          ['to-boolean', ['get', 'name']]
-        ],
-        layout: {
-          'icon-image': 'tent',
-          'icon-size': 0.7,
-          'icon-allow-overlap': true
-        }
-      });
 
       // Peaks: (natural = 'peak' OR operator = 'peak') AND name is not null/empty
       map.addLayer({
@@ -288,7 +305,22 @@
         }
       });
 
-      // ---- Major campsites (same tent icon, no separate legend entry) ----
+      // ---- 6. Campsites (topmost) ----
+      // Campsites: tourism = 'camp_site' AND name is not null/empty
+      map.addLayer({
+        id: 'campsites', type: 'symbol', source: 'points',
+        filter: ['all',
+          ['==', ['get', 'tourism'], 'camp_site'],
+          ['to-boolean', ['get', 'name']]
+        ],
+        layout: {
+          'icon-image': 'tent',
+          'icon-size': 0.7,
+          'icon-allow-overlap': true
+        }
+      });
+
+      // Major campsites (same tent icon, no separate legend entry)
       map.addSource('major-campsites', { type: 'geojson', data: '/maps/my-map/BigSurMajorCampsites.geojson' });
       map.addLayer({
         id: 'major-campsites', type: 'symbol', source: 'major-campsites',
