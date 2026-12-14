@@ -85,14 +85,22 @@
             tileSize: 256,
             maxzoom: 16,
             attribution: 'Tiles &copy; Esri'
+          },
+          water: {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            maxzoom: 16,
+            attribution: 'Water &copy; Esri'
           }
         },
         layers: [
           { id: 'background', type: 'background', paint: { 'background-color': '#f2efe9' } },
-          { id: 'hillshade', type: 'raster', source: 'hillshade' }
+          { id: 'hillshade', type: 'raster', source: 'hillshade' },
+          { id: 'water', type: 'raster', source: 'water' }
         ]
       },
-      center: [-121.538937, 36.125198],
+      center: [-121.6, 36.2],
       zoom: 9
     });
     map.addControl(new maplibregl.NavigationControl());
@@ -222,7 +230,7 @@
         }
       });
 
-      // ---- Trailheads ----
+      // ---- Trailheads (visible, not clickable) ----
       map.addSource('trailheads', { type: 'geojson', data: '/maps/my-map/BigSurTrailheads.geojson' });
       map.addLayer({
         id: 'trailheads', type: 'symbol', source: 'trailheads',
@@ -278,7 +286,7 @@
         }
       });
 
-      // ---- Popups and pointer cursor for all point layers ----
+      // ---- Popups and pointer cursor (campsites and peaks only) ----
       ['campsites', 'major-campsites', 'peaks'].forEach(layer => {
         map.on('click', layer, (e) => {
           const props = e.features[0].properties;
