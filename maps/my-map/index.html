@@ -98,17 +98,21 @@
   </div>
 
   <script>
+    // Full-view map center (lon, lat)
+    const CENTER = [-121.538937, 36.125198];
+
     // True when this page is shown inside the card on the main website,
     // false when it's opened full screen on its own
     const embedded = window.self !== window.top;
 
-    // Icon size multiplier: half size inside the card, normal size full screen
-    const k = embedded ? 0.5 : 1;
+    // Icon size multiplier: 0.5 inside the card, 0.7 full screen
+    // (change these two numbers to make icons bigger or smaller)
+    const k = embedded ? 0.5 : 0.7;
 
     // Line widths: thinner inside the card, normal full screen
-    const trailWidth       = embedded ? 1   : 2;
-    const highwayCasingW   = embedded ? 2.5 : 4;
-    const highwayLineW     = embedded ? 1.2 : 2;
+    const trailWidth     = embedded ? 1   : 2;
+    const highwayCasingW = embedded ? 2.5 : 4;
+    const highwayLineW   = embedded ? 1.2 : 2;
 
     const map = new maplibregl.Map({
       container: 'map',
@@ -149,7 +153,7 @@
           }
         ]
       },
-      center: [-121.6, 36.2],
+      center: CENTER,
       zoom: 9
     });
     map.addControl(new maplibregl.NavigationControl());
@@ -365,22 +369,37 @@
         map.on('mouseleave', layer, () => map.getCanvas().style.cursor = '');
       });
 
-      // ---- Embedded view only: frame just the Big Sur wilderness (ANSICODE = 'Big_Sur') ----
+      // ---- Embedded view only: zoom to fit the Big Sur wilderness ----
+      // The boundary file has wilderness areas across the country, so only
+      // geometry inside a window around CENTER is used for the framing.
       if (embedded) {
         try {
+          const WINDOW_LON = 0.75;  // degrees either side of the center
+          const WINDOW_LAT = 0.5;
+
           const res = await fetch('/maps/my-map/BigSurWildernessBoundary.geojson');
           const data = await res.json();
           const bounds = new maplibregl.LngLatBounds();
-          const walk = c => typeof c[0] === 'number' ? bounds.extend(c) : c.forEach(walk);
-          data.features
-            .filter(f => f.properties && f.properties.ANSICODE === 'Big_Sur')
-            .forEach(f => walk(f.geometry.coordinates));
+
+          const walk = c => {
+            if (typeof c[0] === 'number') {
+              if (Math.abs(c[0] - CENTER[0]) <= WINDOW_LON &&
+                  Math.abs(c[1] - CENTER[1]) <= WINDOW_LAT) {
+                bounds.extend(c);
+              }
+            } else {
+              c.forEach(walk);
+            }
+          };
+          data.features.forEach(f => { if (f.geometry) walk(f.geometry.coordinates); });
 
           if (!bounds.isEmpty()) {
             map.fitBounds(bounds, {
               padding: { top: 40, bottom: 20, left: 20, right: 20 },
               duration: 0
             });
+          } else {
+            map.jumpTo({ center: CENTER, zoom: 8 });
           }
         } catch (err) {
           console.error('Could not fit to the Big Sur boundary:', err);
