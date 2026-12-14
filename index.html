@@ -62,9 +62,27 @@
             background: #fff;
         }
 
+        /* "Coming soon" placeholder: same box as the maps */
+        .coming-soon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 700px;
+            aspect-ratio: 1.41 / 1;
+            margin: 0 auto;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fff;
+            color: #000;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
         /* Mobile: same override the political maps use */
         @media (max-width: 768px) {
-            .map-embed {
+            .map-embed, .coming-soon {
                 max-width: 100%;
                 border: none;
                 border-radius: 0;
@@ -148,10 +166,7 @@
             </div>
             <!-- Interactive Map 2: Satellite -->
             <div class="portfolio-item">
-                <div class="map-embed">
-                    <iframe src="/maps/satellite/" title="Satellite interactive map" loading="lazy"></iframe>
-                    <a class="fs-btn" href="/maps/satellite/" target="_blank" rel="noopener">&#x26F6; Full screen</a>
-                </div>
+                <div class="coming-soon">Coming soon...</div>
             </div>
         </div>
 
@@ -176,9 +191,7 @@
                 </a>
             </div>
             <div class="portfolio-item">
-                <a href="images/Infrastructure Map 4.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/Infrastructure Map 4.png" alt="Map 4" class="portfolio-img">
-                </a>
+                <div class="coming-soon">Coming soon...</div>
             </div>
         </div>
 
