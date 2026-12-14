@@ -105,6 +105,11 @@
     // Icon size multiplier: half size inside the card, normal size full screen
     const k = embedded ? 0.5 : 1;
 
+    // Line widths: thinner inside the card, normal full screen
+    const trailWidth       = embedded ? 1   : 2;
+    const highwayCasingW   = embedded ? 2.5 : 4;
+    const highwayLineW     = embedded ? 1.2 : 2;
+
     const map = new maplibregl.Map({
       container: 'map',
       style: {
@@ -144,7 +149,7 @@
           }
         ]
       },
-      center: [-121.538937, 36.125198],
+      center: [-121.6, 36.2],
       zoom: 9
     });
     map.addControl(new maplibregl.NavigationControl());
@@ -272,7 +277,7 @@
         id: 'trails-line', type: 'line', source: 'trails',
         paint: {
           'line-color': '#ab8044',
-          'line-width': 2,
+          'line-width': trailWidth,
           'line-dasharray': [4, 2]
         }
       });
@@ -282,12 +287,12 @@
       map.addLayer({
         id: 'highway1-casing', type: 'line', source: 'highway1',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#000000', 'line-width': 4 }
+        paint: { 'line-color': '#000000', 'line-width': highwayCasingW }
       });
       map.addLayer({
         id: 'highway1-line', type: 'line', source: 'highway1',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#8c8c8c', 'line-width': 2 }
+        paint: { 'line-color': '#8c8c8c', 'line-width': highwayLineW }
       });
 
       // ---- 4. Trailheads (visible, not clickable) ----
@@ -360,20 +365,25 @@
         map.on('mouseleave', layer, () => map.getCanvas().style.cursor = '');
       });
 
-      // ---- Embedded view only: zoom out so the whole wilderness boundary is visible ----
+      // ---- Embedded view only: frame just the Big Sur wilderness (ANSICODE = 'Big_Sur') ----
       if (embedded) {
         try {
           const res = await fetch('/maps/my-map/BigSurWildernessBoundary.geojson');
           const data = await res.json();
           const bounds = new maplibregl.LngLatBounds();
           const walk = c => typeof c[0] === 'number' ? bounds.extend(c) : c.forEach(walk);
-          data.features.forEach(f => walk(f.geometry.coordinates));
-          map.fitBounds(bounds, {
-            padding: { top: 40, bottom: 20, left: 20, right: 20 },
-            duration: 0
-          });
+          data.features
+            .filter(f => f.properties && f.properties.ANSICODE === 'Big_Sur')
+            .forEach(f => walk(f.geometry.coordinates));
+
+          if (!bounds.isEmpty()) {
+            map.fitBounds(bounds, {
+              padding: { top: 40, bottom: 20, left: 20, right: 20 },
+              duration: 0
+            });
+          }
         } catch (err) {
-          console.error('Could not fit to the wilderness boundary:', err);
+          console.error('Could not fit to the Big Sur boundary:', err);
         }
       }
     });
