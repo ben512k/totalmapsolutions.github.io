@@ -19,7 +19,7 @@
 
 
 #sample_work h2 {
-    font-size: 2.5rem;
+    font-size: 2rem;
     color: #000000;
     font-weight: bold;
     text-transform: uppercase;
@@ -334,7 +334,7 @@ nav .nav-links a:hover {
 }
 
 #services h2 { 
-    font-size: 2.5rem;
+    font-size: 2rem;
     color: #000000; 
     font-weight: bold; 
     text-transform: uppercase; 
@@ -465,6 +465,7 @@ nav .nav-links a:hover {
     border-radius: 5px;
     cursor: pointer;
     font-size: 1rem;
+    font-weight: bold;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -550,6 +551,7 @@ nav .nav-links a:hover {
     border-radius: 5px;
     cursor: pointer;
     font-size: 1rem;
+    font-weight: bold;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
