@@ -279,7 +279,7 @@
       });
 
       // ---- Popups and pointer cursor for all point layers ----
-      ['campsites', 'major-campsites', 'trailheads', 'peaks'].forEach(layer => {
+      ['campsites', 'major-campsites', 'peaks'].forEach(layer => {
         map.on('click', layer, (e) => {
           const props = e.features[0].properties;
           new maplibregl.Popup()
