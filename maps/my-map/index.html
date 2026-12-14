@@ -86,18 +86,31 @@
             maxzoom: 16,
             attribution: 'Tiles &copy; Esri'
           },
-          water: {
-            type: 'raster',
-            tiles: ['https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 19,
-            attribution: 'Water &copy; Esri'
+          // Global water (oceans, lakes, rivers) as vector tiles, no labels
+          openmaptiles: {
+            type: 'vector',
+            url: 'https://tiles.openfreemap.org/planet',
+            attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
           }
         },
         layers: [
           { id: 'background', type: 'background', paint: { 'background-color': '#f2efe9' } },
           { id: 'hillshade', type: 'raster', source: 'hillshade' },
-          { id: 'water', type: 'raster', source: 'water' }
+
+          // Oceans, lakes, and wide rivers (polygons)
+          {
+            id: 'water-fill', type: 'fill', source: 'openmaptiles', 'source-layer': 'water',
+            paint: { 'fill-color': '#9ec9e8' }
+          },
+
+          // Rivers and streams (lines)
+          {
+            id: 'waterway-line', type: 'line', source: 'openmaptiles', 'source-layer': 'waterway',
+            paint: {
+              'line-color': '#7fb2d9',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 1.5, 16, 3]
+            }
+          }
         ]
       },
       center: [-121.6, 36.2],
