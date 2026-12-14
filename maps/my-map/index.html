@@ -98,6 +98,13 @@
   </div>
 
   <script>
+    // True when this page is shown inside the card on the main website,
+    // false when it's opened full screen on its own
+    const embedded = window.self !== window.top;
+
+    // Icon size multiplier: half size inside the card, normal size full screen
+    const k = embedded ? 0.5 : 1;
+
     const map = new maplibregl.Map({
       container: 'map',
       style: {
@@ -289,7 +296,7 @@
         id: 'trailheads', type: 'symbol', source: 'trailheads',
         layout: {
           'icon-image': 'trailhead',
-          'icon-size': 1,
+          'icon-size': 1 * k,
           'icon-allow-overlap': true
         }
       });
@@ -309,7 +316,7 @@
         ],
         layout: {
           'icon-image': 'peak',
-          'icon-size': 0.7,
+          'icon-size': 0.7 * k,
           'icon-allow-overlap': true
         }
       });
@@ -324,7 +331,7 @@
         ],
         layout: {
           'icon-image': 'tent',
-          'icon-size': 0.7,
+          'icon-size': 0.7 * k,
           'icon-allow-overlap': true
         }
       });
@@ -335,7 +342,7 @@
         id: 'major-campsites', type: 'symbol', source: 'major-campsites',
         layout: {
           'icon-image': 'tent',
-          'icon-size': 0.7,
+          'icon-size': 0.7 * k,
           'icon-allow-overlap': true
         }
       });
@@ -352,6 +359,23 @@
         map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer');
         map.on('mouseleave', layer, () => map.getCanvas().style.cursor = '');
       });
+
+      // ---- Embedded view only: zoom out so the whole wilderness boundary is visible ----
+      if (embedded) {
+        try {
+          const res = await fetch('/maps/my-map/BigSurWildernessBoundary.geojson');
+          const data = await res.json();
+          const bounds = new maplibregl.LngLatBounds();
+          const walk = c => typeof c[0] === 'number' ? bounds.extend(c) : c.forEach(walk);
+          data.features.forEach(f => walk(f.geometry.coordinates));
+          map.fitBounds(bounds, {
+            padding: { top: 40, bottom: 20, left: 20, right: 20 },
+            duration: 0
+          });
+        } catch (err) {
+          console.error('Could not fit to the wilderness boundary:', err);
+        }
+      }
     });
   </script>
 </body>
