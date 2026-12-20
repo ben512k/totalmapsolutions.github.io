@@ -691,3 +691,14 @@ footer {
     display: none !important;
     pointer-events: none !important;
 }
+
+.card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.card-link:hover .card {
+    transform: translateY(-4px);
+    transition: transform 0.2s ease;
+}
