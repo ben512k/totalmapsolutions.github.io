@@ -696,9 +696,14 @@ footer {
     text-decoration: none;
     color: inherit;
     display: block;
+    font-weight: normal;
 }
 
 .card-link:hover .card {
     transform: translateY(-4px);
     transition: transform 0.2s ease;
+}
+
+html {
+    scroll-behavior: smooth;
 }
