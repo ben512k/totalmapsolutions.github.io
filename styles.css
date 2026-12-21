@@ -697,7 +697,10 @@ footer {
     color: inherit;
     display: block;
     font-weight: normal;
+    user-select: text;
+    -webkit-user-drag: none;
 }
+
 
 .card-link:hover .card {
     transform: translateY(-4px);
