@@ -22,6 +22,17 @@
       pointer-events: none;
     }
 
+    /* Loading / error message */
+    #status {
+      position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
+      z-index: 2; padding: 6px 12px; border-radius: 6px;
+      background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+      font: 600 13px 'Open Sans', sans-serif; color: #000;
+      pointer-events: none;
+    }
+    #status.error { background: #fde8e8; color: #9b1c1c; }
+    #status.hidden { display: none; }
+
     /* Legend: white box, thick black border, bold headings (bottom left) */
     .legend {
       position: absolute; bottom: 30px; left: 12px; z-index: 1;
@@ -68,6 +79,7 @@
 <body>
   <div id="map"></div>
   <h1 class="title">Coquitlam Water Network</h1>
+  <div id="status">Loading map data...</div>
   <div class="legend">
     <span class="heading">Water Lines:</span>
     <div class="row"><span class="sw"><span class="line thin"  style="background:#6cb56d"></span></span>1 inch</div>
@@ -100,7 +112,6 @@
     const DATA = '/maps/coquitlam-water/';
 
     // ---- Water line symbology, copied from the QGIS rules ----
-    // Every rule also requires: status != 'DECOMMISIONED'
     //   class 0: main_size < 100    "1 inch"
     //   class 1: main_size = 100    "1.5 inches"
     //   class 2: main_size = 150    "2 inches"
@@ -109,8 +120,9 @@
     //   class 5: main_size = 300    "4 inches"
     //   class 6: main_size = 350    "6 inches"
     //   class 7: main_size >= 400   "8 inches"
-    // A main_size that matches no rule (like 125) is not drawn, same as in QGIS.
-    const n = ['to-number', ['get', 'main_size']];
+    // Mains with an empty status or main_size are not drawn, same as in QGIS.
+    // A main_size that matches no rule (like 125) is not drawn either.
+    const n = ['to-number', ['get', 'main_size'], 0];
     const cls = ['case',
       ['<',  n, 100], 0,
       ['==', n, 100], 1,
@@ -140,6 +152,15 @@
     // Line width at a zoom level, where scale is the multiplier
     function widthAt(scale) {
       return byClass(widths.map(w => w * scale * k));
+    }
+
+    // ---- On-screen loading / error message ----
+    const statusEl = document.getElementById('status');
+    let failed = false;
+    function showError(text) {
+      failed = true;
+      statusEl.textContent = text;
+      statusEl.className = 'error';
     }
 
     const map = new maplibregl.Map({
@@ -178,6 +199,20 @@
     // Credits ("i" button): forced compact when embedded, normal default when full screen
     map.addControl(new maplibregl.AttributionControl({ compact: embedded ? true : undefined }));
 
+    // If a data file can't be loaded (for example a failed or cancelled
+    // GitHub Pages build), say which one instead of silently showing nothing
+    map.on('error', (e) => {
+      console.error(e.error || e);
+      if (e.sourceId && e.sourceId !== 'satellite') {
+        showError('Could not load the "' + e.sourceId + '" data file. Check that it is published.');
+      }
+    });
+
+    // Hide the message once everything has loaded and drawn
+    map.on('idle', () => {
+      if (!failed) statusEl.className = 'hidden';
+    });
+
     map.on('load', () => {
       // Embedded card only: start with the credits text hidden (click the "i" to show it)
       if (embedded) {
@@ -213,6 +248,9 @@
           // QGIS drops rows where status or main_size is empty, so this does too
           ['!=', ['typeof', ['get', 'status']], 'null'],
           ['!=', ['typeof', ['get', 'main_size']], 'null'],
+          // Your data spells it DECOMMISSIONED (two S's); the QGIS rule had one S,
+          // so both spellings are excluded here
+          ['!=', ['get', 'status'], 'DECOMMISSIONED'],
           ['!=', ['get', 'status'], 'DECOMMISIONED'],
           ['>=', cls, 0]
         ],
