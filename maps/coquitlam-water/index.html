@@ -22,42 +22,46 @@
       pointer-events: none;
     }
 
+    /* Legend: white box, thick black border, bold headings (bottom left) */
     .legend {
-      position: absolute; bottom: 24px; left: 12px; z-index: 1;
-      background: #fff; padding: 10px 12px; border-radius: 6px;
-      font: 13px 'Open Sans', sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+      position: absolute; bottom: 30px; left: 12px; z-index: 1;
+      background: #fff; padding: 8px 14px 8px 10px;
+      border: 3px solid #000; border-radius: 4px;
+      font: 600 14px 'Open Sans', sans-serif;
     }
-    .legend div { display: flex; align-items: center; margin: 4px 0; }
-    .legend .heading { font-weight: 600; margin: 8px 0 2px; }
+    .legend .heading {
+      display: block; font: 800 17px/1.2 'Open Sans', sans-serif; margin: 6px 0 3px;
+    }
     .legend .heading:first-child { margin-top: 0; }
+    .legend .row { display: flex; align-items: center; margin: 2px 0; }
     .legend .sw {
-      flex: 0 0 22px; width: 22px; height: 16px; margin-right: 8px;
+      flex: 0 0 26px; width: 26px; height: 16px; margin-right: 8px;
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* Water line swatches: colored bars that get thicker with pipe size */
-    .legend .line { width: 22px; border-radius: 1px; }
+    /* Water line swatches: thin for the first four sizes, thick for the last four */
+    .legend .line { width: 26px; }
+    .legend .thin  { height: 2px; }
+    .legend .thick { height: 5px; }
 
-    /* Roads: thin gray line */
-    .legend .road { width: 22px; height: 0; border-top: 1px solid #c8c8c8; }
-
-    /* Tanks: purple dot, Pump stations: larger orange dot */
+    /* Other features */
+    .legend .road { width: 26px; height: 0; border-top: 1.5px solid #808080; }
     .legend .tank {
       width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
-      background: #7048e8; border: 1.5px solid #000;
+      background: #8b7fc7;
     }
     .legend .pump {
-      width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%;
-      background: #f08c00; border: 1.5px solid #000;
+      width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%;
+      background: #e8702a;
     }
 
     /* Shrink the legend when the map is small (like inside the website cards) */
     .legend { transform-origin: bottom left; }
     @media (max-width: 820px) {
-      .legend { transform: scale(0.75); bottom: 12px; left: 8px; }
+      .legend { transform: scale(0.75); bottom: 28px; left: 8px; }
     }
     @media (max-width: 520px) {
-      .legend { transform: scale(0.6); bottom: 8px; left: 6px; }
+      .legend { transform: scale(0.6); bottom: 26px; left: 6px; }
     }
   </style>
 </head>
@@ -65,19 +69,19 @@
   <div id="map"></div>
   <h1 class="title">Coquitlam Water Network</h1>
   <div class="legend">
-    <div class="heading">Water Main Diameter</div>
-    <div><span class="sw"><span class="line" style="height:2px;background:#6cb56d"></span></span>&lt; 4"</div>
-    <div><span class="sw"><span class="line" style="height:2px;background:#1e7d43"></span></span>4"</div>
-    <div><span class="sw"><span class="line" style="height:3px;background:#4a90e2"></span></span>6"</div>
-    <div><span class="sw"><span class="line" style="height:3px;background:#0b4f8f"></span></span>8"</div>
-    <div><span class="sw"><span class="line" style="height:4px;background:#6cb56d"></span></span>10"</div>
-    <div><span class="sw"><span class="line" style="height:4px;background:#1e7d43"></span></span>12"</div>
-    <div><span class="sw"><span class="line" style="height:5px;background:#4a90e2"></span></span>14"</div>
-    <div><span class="sw"><span class="line" style="height:5px;background:#0b4f8f"></span></span>16"+</div>
-    <div class="heading">Other</div>
-    <div><span class="sw"><span class="road"></span></span>Roads</div>
-    <div><span class="sw"><span class="tank"></span></span>Water Tanks</div>
-    <div><span class="sw"><span class="pump"></span></span>Pump Stations</div>
+    <span class="heading">Water Lines:</span>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#6cb56d"></span></span>1 inch</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#1e7d43"></span></span>1.5 inches</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#4a90e2"></span></span>2 inches</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#0e4d8c"></span></span>2.5 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#6cb56d"></span></span>3 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#1e7d43"></span></span>4 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#4a90e2"></span></span>6 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#0e4d8c"></span></span>8 inches</div>
+    <span class="heading">Other Features:</span>
+    <div class="row"><span class="sw"><span class="tank"></span></span>Tanks</div>
+    <div class="row"><span class="sw"><span class="pump"></span></span>Pumping Stations</div>
+    <div class="row"><span class="sw"><span class="road"></span></span>Roads</div>
   </div>
 
   <script>
@@ -95,31 +99,47 @@
     // Folder holding the GeoJSON files
     const DATA = '/maps/coquitlam-water/';
 
-    // Water line classes by main_size (these match the QGIS rules):
-    //   < 100, 100, 150, 200, 250, 300, 350, >= 400
-    // Colors alternate light green, dark green, light blue, dark blue, twice
-    const colors = ['#6cb56d', '#1e7d43', '#4a90e2', '#0b4f8f',
-                    '#6cb56d', '#1e7d43', '#4a90e2', '#0b4f8f'];
-    // Base line widths in pixels, thicker for bigger pipes
-    const widths = [1, 1, 1.6, 1.6, 2.2, 2.2, 2.8, 2.8];
+    // ---- Water line symbology, copied from the QGIS rules ----
+    // Every rule also requires: status != 'DECOMMISIONED'
+    //   class 0: main_size < 100    "1 inch"
+    //   class 1: main_size = 100    "1.5 inches"
+    //   class 2: main_size = 150    "2 inches"
+    //   class 3: main_size = 200    "2.5 inches"
+    //   class 4: main_size = 250    "3 inches"
+    //   class 5: main_size = 300    "4 inches"
+    //   class 6: main_size = 350    "6 inches"
+    //   class 7: main_size >= 400   "8 inches"
+    // A main_size that matches no rule (like 125) is not drawn, same as in QGIS.
+    const n = ['to-number', ['get', 'main_size']];
+    const cls = ['case',
+      ['<',  n, 100], 0,
+      ['==', n, 100], 1,
+      ['==', n, 150], 2,
+      ['==', n, 200], 3,
+      ['==', n, 250], 4,
+      ['==', n, 300], 5,
+      ['==', n, 350], 6,
+      ['>=', n, 400], 7,
+      -1
+    ];
 
-    // Builds a "step" expression on main_size that returns one value per class
-    function bySize(values) {
-      return ['step', ['to-number', ['get', 'main_size'], 0],
-        values[0],
-        100, values[1],
-        150, values[2],
-        200, values[3],
-        250, values[4],
-        300, values[5],
-        350, values[6],
-        400, values[7]
-      ];
+    // Colors per class: light green, dark green, light blue, dark blue, repeated
+    const colors = ['#6cb56d', '#1e7d43', '#4a90e2', '#0e4d8c',
+                    '#6cb56d', '#1e7d43', '#4a90e2', '#0e4d8c'];
+
+    // Base widths in pixels: thin for the first four, thick for the last four
+    const widths = [1.2, 1.2, 1.2, 1.2, 3, 3, 3, 3];
+
+    function byClass(values) {
+      const expr = ['match', cls];
+      values.forEach((v, i) => expr.push(i, v));
+      expr.push(values[0]); // fallback (never used because of the filter)
+      return expr;
     }
 
-    // Line width grows as you zoom in; scale is the multiplier at each zoom
+    // Line width at a zoom level, where scale is the multiplier
     function widthAt(scale) {
-      return bySize(widths.map(w => w * scale * k));
+      return byClass(widths.map(w => w * scale * k));
     }
 
     const map = new maplibregl.Map({
@@ -138,10 +158,15 @@
         },
         layers: [
           { id: 'background', type: 'background', paint: { 'background-color': '#d9d9d9' } },
-          // Satellite imagery turned grayscale (saturation -1)
+          // Grayscale and washed out so the lines stand out
+          // (raise brightness-min for lighter, lower contrast for flatter)
           {
             id: 'satellite', type: 'raster', source: 'satellite',
-            paint: { 'raster-saturation': -1 }
+            paint: {
+              'raster-saturation': -1,
+              'raster-brightness-min': 0.35,
+              'raster-contrast': -0.25
+            }
           }
         ]
       },
@@ -164,7 +189,7 @@
       }
 
       // Layers are added from the bottom of the stack to the top:
-      // roads < water lines < tanks < pump stations
+      // roads < water lines < pump stations < tanks
 
       // ---- 1. Roads (thin, gray) ----
       map.addSource('roads', { type: 'geojson', data: DATA + 'Coquitlam_Roads.geojson' });
@@ -172,7 +197,7 @@
         id: 'roads-line', type: 'line', source: 'roads',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': '#c8c8c8',
+          'line-color': '#808080',
           'line-width': ['interpolate', ['linear'], ['zoom'],
             10, 0.3 * k,
             14, 0.7 * k,
@@ -185,12 +210,15 @@
       map.addLayer({
         id: 'water-lines', type: 'line', source: 'water',
         filter: ['all',
+          // QGIS drops rows where status or main_size is empty, so this does too
+          ['!=', ['typeof', ['get', 'status']], 'null'],
+          ['!=', ['typeof', ['get', 'main_size']], 'null'],
           ['!=', ['get', 'status'], 'DECOMMISIONED'],
-          ['to-boolean', ['get', 'main_size']]
+          ['>=', cls, 0]
         ],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': bySize(colors),
+          'line-color': byClass(colors),
           'line-width': ['interpolate', ['linear'], ['zoom'],
             10, widthAt(0.5),
             14, widthAt(1),
@@ -198,32 +226,32 @@
         }
       });
 
-      // ---- 3. Tanks: purple dots ----
-      map.addSource('tanks', { type: 'geojson', data: DATA + 'Coquitlam_Tanks.geojson' });
-      map.addLayer({
-        id: 'tanks', type: 'circle', source: 'tanks',
-        paint: {
-          'circle-color': '#7048e8',
-          'circle-radius': 5 * k,
-          'circle-stroke-color': '#000000',
-          'circle-stroke-width': 1.5 * k
-        }
-      });
-
-      // ---- 4. Pump stations: larger orange dots (topmost) ----
+      // ---- 3. Pump stations: larger orange dots ----
       map.addSource('pumps', { type: 'geojson', data: DATA + 'Coquitlam_Pumps.geojson' });
       map.addLayer({
         id: 'pumps', type: 'circle', source: 'pumps',
         paint: {
-          'circle-color': '#f08c00',
+          'circle-color': '#e8702a',
           'circle-radius': 8 * k,
-          'circle-stroke-color': '#000000',
+          'circle-stroke-color': '#6b3a1a',
           'circle-stroke-width': 1.5 * k
         }
       });
 
+      // ---- 4. Tanks: smaller purple dots, drawn on top of the pump stations ----
+      map.addSource('tanks', { type: 'geojson', data: DATA + 'Coquitlam_Tanks.geojson' });
+      map.addLayer({
+        id: 'tanks', type: 'circle', source: 'tanks',
+        paint: {
+          'circle-color': '#8b7fc7',
+          'circle-radius': 4.5 * k,
+          'circle-stroke-color': '#3d3566',
+          'circle-stroke-width': 1 * k
+        }
+      });
+
       // ---- Popups and pointer cursor (tanks and pump stations only) ----
-      const labels = { tanks: 'Water Tank', pumps: 'Pump Station' };
+      const labels = { tanks: 'Water Tank', pumps: 'Pumping Station' };
       ['tanks', 'pumps'].forEach(layer => {
         map.on('click', layer, (e) => {
           const props = e.features[0].properties;
