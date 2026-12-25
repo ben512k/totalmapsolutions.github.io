@@ -1,341 +1,269 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Total Map Solutions</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="images/T_Icon.png" type="image/x-icon"> <!-- Favicon link -->
-    <style>
-        #home h1, #home p {
-    color: white;
-    text-shadow: 2px 2px 4px #000000, -2px -2px 4px #000000, 2px -2px 4px #000000, -2px 2px 4px #000000;
-}
+  <meta charset="utf-8" />
+  <title>Coquitlam Water Network</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    body { margin: 0; font-family: 'Open Sans', sans-serif; }
+    .maplibregl-map, .maplibregl-popup-content, .maplibregl-ctrl {
+      font-family: 'Open Sans', sans-serif;
+    }
+    #map { position: absolute; inset: 0; }
 
-#home h1 {
-    font-weight: 600;
-}
+    .title {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 1; margin: 0; white-space: nowrap;
+      font: 800 clamp(14px, 3.4vw, 34px)/1.1 'Open Sans', sans-serif; color: #000; text-align: center;
+      text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 12px #fff;
+      pointer-events: none;
+    }
 
-        /* ---- Sample Work: sub-section headings ---- */
-        .sample-subhead {
-            text-align: center;
-            font-size: 1.6rem;
-            font-weight: bold;
-            color: #000;
-            margin: 40px 0 20px;
-        }
+    /* Legend: white box, thick black border, bold headings (bottom left) */
+    .legend {
+      position: absolute; bottom: 30px; left: 12px; z-index: 1;
+      background: #fff; padding: 8px 14px 8px 10px;
+      border: 3px solid #000; border-radius: 4px;
+      font: 600 14px 'Open Sans', sans-serif;
+    }
+    .legend .heading {
+      display: block; font: 800 17px/1.2 'Open Sans', sans-serif; margin: 6px 0 3px;
+    }
+    .legend .heading:first-child { margin-top: 0; }
+    .legend .row { display: flex; align-items: center; margin: 2px 0; }
+    .legend .sw {
+      flex: 0 0 26px; width: 26px; height: 16px; margin-right: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
 
-        /* ---- Interactive map cards: same box as ".portfolio-item img" in styles.css ---- */
-        .map-embed {
-            position: relative;
-            width: 100%;
-            max-width: 700px;
-            aspect-ratio: 1.41 / 1;
-            margin: 0 auto;
-            border: 2px solid #ccc;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            background: #fff;
-            overflow: hidden;
-        }
-        .map-embed iframe {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
-        .map-embed .fs-btn {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            z-index: 2;
-            background: rgba(255, 255, 255, 0.92);
-            color: #000;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font: 600 12px 'Open Sans', sans-serif;
-            text-decoration: none;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-        }
-        .map-embed .fs-btn:hover {
-            background: #fff;
-        }
+    /* Water line swatches: thin for the first four sizes, thick for the last four */
+    .legend .line { width: 26px; }
+    .legend .thin  { height: 2px; }
+    .legend .thick { height: 5px; }
 
-        /* "Coming soon" placeholder: same box as the maps */
-        .coming-soon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            max-width: 700px;
-            aspect-ratio: 1.41 / 1;
-            margin: 0 auto;
-            border: 2px solid #ccc;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            background: #fff;
-            color: #000;
-            font-size: 1.6rem;
-            font-weight: 600;
-        }
+    /* Other features */
+    .legend .road { width: 26px; height: 0; border-top: 1.5px solid #808080; }
+    .legend .tank {
+      width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
+      background: #8b7fc7;
+    }
+    .legend .pump {
+      width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%;
+      background: #e8702a;
+    }
 
-        /* Mobile: same override the political maps use */
-        @media (max-width: 768px) {
-            .map-embed, .coming-soon {
-                max-width: 100%;
-                border: none;
-                border-radius: 0;
-                box-shadow: none;
-            }
-        }
-    </style>
+    /* Shrink the legend when the map is small (like inside the website cards) */
+    .legend { transform-origin: bottom left; }
+    @media (max-width: 820px) {
+      .legend { transform: scale(0.75); bottom: 28px; left: 8px; }
+    }
+    @media (max-width: 520px) {
+      .legend { transform: scale(0.6); bottom: 26px; left: 6px; }
+    }
+  </style>
 </head>
-
 <body>
-    <!-- Professional Header Section -->
-    <header>
-        <nav>
-            <div class="logo">
-                <h2>TOTAL MAP SOLUTIONS</h2>
-            </div>
-            <ul class="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#sample_work">Sample Work</a></li>
-                <li><a href="#contact" class="contact-btn">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
+  <div id="map"></div>
+  <h1 class="title">Coquitlam Water Network</h1>
+  <div class="legend">
+    <span class="heading">Water Lines:</span>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#6cb56d"></span></span>1 inch</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#1e7d43"></span></span>1.5 inches</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#4a90e2"></span></span>2 inches</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#0e4d8c"></span></span>2.5 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#6cb56d"></span></span>3 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#1e7d43"></span></span>4 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#4a90e2"></span></span>6 inches</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#0e4d8c"></span></span>8 inches</div>
+    <span class="heading">Other Features:</span>
+    <div class="row"><span class="sw"><span class="tank"></span></span>Tanks</div>
+    <div class="row"><span class="sw"><span class="pump"></span></span>Pumping Stations</div>
+    <div class="row"><span class="sw"><span class="road"></span></span>Roads</div>
+  </div>
 
-    <!-- Home Section -->
-    <section id="home">
-        <div class="hero-content">
-            <h1>Total Map Solutions</h1>
-            <p>Your Partner in Maps and Data</p>
-        </div>
-    </section>
+  <script>
+    // Full-view map center (lon, lat)
+    const CENTER = [-122.775, 49.295];
 
-    <!-- About Section -->
-    <section id="about">
-        <h2>ABOUT US</h2>
-        <p>Total Map Solutions turns complex data into clear, accurate maps and analysis. We create custom maps and spatial analysis for political campaigns, public agencies, and other organizations, covering election results and voter targeting as well as infrastructure, civil, social, and wilderness recreation mapping. </p>
+    // True when this page is shown inside the card on the main website,
+    // false when it's opened full screen on its own
+    const embedded = window.self !== window.top;
 
- <p> Whatever the subject, we handle the full process. We wrangle and clean messy datasets, analyze them, and deliver finished maps, charts, and reports. Our statistical training, honed in Stanford's Statistics MS program, means your results are not only good-looking but sound. </p>
-    </section>
+    // Size multiplier: smaller inside the card, normal full screen
+    // (change these numbers to make everything bigger or smaller)
+    const k = embedded ? 0.7 : 1;
 
-    <!-- Services Section -->
-<section id="services">
-    <h2>COMPREHENSIVE SOLUTIONS</h2>
-    <div class="service-cards">
-        <a href="#sample_work" class="card-link" draggable="false">
-            <div class="card">
-                <img src="images/LA Wildfire Risk.png" alt="Mapmaking">
-                <div class="card-content">
-                    <h4>Mapmaking</h4>
-                    <p>Unlock insights with geographic visualization of data.</p>
-                </div>
-            </div>
-        </a>
-        <a href="#data-visualizations" class="card-link" draggable="false">
-            <div class="card">
-                <img src="images/service2.jpg" alt="Data Visualization">
-                <div class="card-content">
-                    <h4>Data Visualization</h4>
-                    <p>Easily understand statistical patterns through visualization.</p>
-                </div>
-            </div>
-        </a>
-        <a href="#data-wrangling" class="card-link" draggable="false">
-            <div class="card">
-                <img src="images/joshua-sortino-LqKhnDzSF-8-unsplash.jpg" alt="Data Wrangling">
-                <div class="card-content">
-                    <h4>Data Wrangling</h4>
-                    <p>Transform or merge your data to your desired format.</p>
-                </div>
-            </div>
-        </a>
-    </div>
-</section>
+    // Folder holding the GeoJSON files
+    const DATA = '/maps/coquitlam-water/';
 
-    <section id="sample_work">
-        <h2>SAMPLE WORK</h2>
+    // ---- Water line symbology, copied from the QGIS rules ----
+    // Every rule also requires: status != 'DECOMMISIONED'
+    //   class 0: main_size < 100    "1 inch"
+    //   class 1: main_size = 100    "1.5 inches"
+    //   class 2: main_size = 150    "2 inches"
+    //   class 3: main_size = 200    "2.5 inches"
+    //   class 4: main_size = 250    "3 inches"
+    //   class 5: main_size = 300    "4 inches"
+    //   class 6: main_size = 350    "6 inches"
+    //   class 7: main_size >= 400   "8 inches"
+    // A main_size that matches no rule (like 125) is not drawn, same as in QGIS.
+    const n = ['to-number', ['get', 'main_size']];
+    const cls = ['case',
+      ['<',  n, 100], 0,
+      ['==', n, 100], 1,
+      ['==', n, 150], 2,
+      ['==', n, 200], 3,
+      ['==', n, 250], 4,
+      ['==', n, 300], 5,
+      ['==', n, 350], 6,
+      ['>=', n, 400], 7,
+      -1
+    ];
 
-        <!-- ================= INTERACTIVE MAPS ================= -->
-        <h3 class="sample-subhead">Interactive Maps</h3>
-        <div class="portfolio">
-            <!-- Interactive Map 1: Big Sur Fire Closure -->
-            <div class="portfolio-item">
-                <div class="map-embed">
-                    <iframe src="/maps/my-map/" title="Big Sur Fire Closure interactive map" loading="lazy"></iframe>
-                    <a class="fs-btn" href="/maps/my-map/" target="_blank" rel="noopener">&#x26F6; Full screen</a>
-                </div>
-            </div>
-            <!-- Interactive Map 2: Satellite -->
-            <div class="portfolio-item">
-                <div class="map-embed">
-                    <iframe src="/maps/coquitlam-water/" title="Coquitlam Water Lines interactive map" loading="lazy"></iframe>
-                    <a class="fs-btn" href="/maps/coquitlam-water/" target="_blank" rel="noopener">&#x26F6; Full screen</a>
-                </div>
-            </div>
-        </div>
+    // Colors per class: light green, dark green, light blue, dark blue, repeated
+    const colors = ['#6cb56d', '#1e7d43', '#4a90e2', '#0e4d8c',
+                    '#6cb56d', '#1e7d43', '#4a90e2', '#0e4d8c'];
 
-        <!-- ================= INFRASTRUCTURE AND SOCIAL MAPS ================= -->
-        <h3 class="sample-subhead">Infrastructure and Social Maps</h3>
-        <div class="portfolio">
-            <!-- To use: upload your image to the images folder, then change the file
-                 name in both href and src, and the alt text -->
-            <div class="portfolio-item">
-                <a href="images/LA Wildfire Risk.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/LA Wildfire Risk.png" alt="Map 1" class="portfolio-img">
-                </a>
-            </div>
-            <div class="portfolio-item">
-                <a href="images/San Francisco Places of Interest.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/San Francisco Places of Interest.png" alt="Map 2" class="portfolio-img">
-                </a>
-            </div>
-            <div class="portfolio-item">
-                <a href="images/Proposed Taqueria for Downtown San Diego.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/Proposed Taqueria for Downtown San Diego.png" alt="Map 3" class="portfolio-img">
-                </a>
-            </div>
-            <div class="portfolio-item">
-                <div class="coming-soon">Coming soon...</div>
-            </div>
-        </div>
+    // Base widths in pixels: thin for the first four, thick for the last four
+    const widths = [1.2, 1.2, 1.2, 1.2, 3, 3, 3, 3];
 
-        <!-- ================= POLITICAL AND ELECTION MAPS ================= -->
-        <h3 class="sample-subhead">Political and Election Maps</h3>
-        <div class="portfolio">
-            <!-- Portfolio Item 1 -->
-            <div class="portfolio-item">
-                <a href="images/California Political Compass.png">
-                    <img src="images/California Political Compass.png" alt="Map 1" class="portfolio-img">
-                </a>
-            </div>
-          <!-- Portfolio Item 2 -->
-            <div class="portfolio-item">
-                <a href="images/Brazil2026.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/Brazil2026.png" alt="Map 2" class="portfolio-img">
-                </a>
-            </div>
-            <!-- Portfolio Item 3 -->
-            <div class="portfolio-item">
-                <a href="images/AZSwing.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/AZSwing.png" alt="Map 3" class="portfolio-img">
-                </a>
-            </div>
-            <!-- Portfolio Item 4 -->
-            <div class="portfolio-item">
-                <a href="images/Ohio Abortion.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/Ohio Abortion.png" alt="Map 4" class="portfolio-img">
-                </a>
-            </div>
-            <!-- Portfolio Item 5 -->
-            <div class="portfolio-item">
-                <a href="images/Norway2025.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/Norway2025.png" alt="Map 5" class="portfolio-img">
-                </a>
-            </div>
-            <!-- Portfolio Item 6 -->
-            <div class="portfolio-item">
-                <a href="images/UAW 2023 Election.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/UAW 2023 Election.png" alt="Map 6" class="portfolio-img">
-                </a>
-            </div>
-        </div>
-                <!-- ================= DATA VISUALIZATIONS ================= -->
-        <h3 class="sample-subhead" id="data-visualizations">Data Visualizations</h3>
-        <div class="portfolio">
-            <div class="portfolio-item">
-                <a href="images/dataviz1.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/dataviz1.png" alt="Data Viz 1" class="portfolio-img">
-                </a>
-            </div>
-            <div class="portfolio-item">
-                <a href="images/dataviz2.png" target="_blank" onclick="event.stopPropagation(); return true;">
-                    <img src="images/dataviz2.png" alt="Data Viz 2" class="portfolio-img">
-                </a>
-            </div>
-        </div>
+    function byClass(values) {
+      const expr = ['match', cls];
+      values.forEach((v, i) => expr.push(i, v));
+      expr.push(values[0]); // fallback (never used because of the filter)
+      return expr;
+    }
 
-        <!-- ================= DATA WRANGLING ================= -->
-        <h3 class="sample-subhead" id="data-wrangling">Data Wrangling</h3>
-        <div class="portfolio">
-            <div class="portfolio-item">
-                <div class="coming-soon">Coming soon...</div>
-            </div>
-            <div class="portfolio-item">
-                <div class="coming-soon">Coming soon...</div>
-            </div>
-        </div>
-    </section>
+    // Line width at a zoom level, where scale is the multiplier
+    function widthAt(scale) {
+      return byClass(widths.map(w => w * scale * k));
+    }
 
+    const map = new maplibregl.Map({
+      container: 'map',
+      attributionControl: false,
+      style: {
+        version: 8,
+        sources: {
+          satellite: {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: 'Tiles &copy; Esri'
+          }
+        },
+        layers: [
+          { id: 'background', type: 'background', paint: { 'background-color': '#d9d9d9' } },
+          // Grayscale and washed out so the lines stand out
+          // (raise brightness-min for lighter, lower contrast for flatter)
+          {
+            id: 'satellite', type: 'raster', source: 'satellite',
+            paint: {
+              'raster-saturation': -1,
+              'raster-brightness-min': 0.35,
+              'raster-contrast': -0.25
+            }
+          }
+        ]
+      },
+      center: CENTER,
+      zoom: embedded ? 10.3 : 11
+    });
+    map.addControl(new maplibregl.NavigationControl());
 
+    // Credits ("i" button): forced compact when embedded, normal default when full screen
+    map.addControl(new maplibregl.AttributionControl({ compact: embedded ? true : undefined }));
 
+    map.on('load', () => {
+      // Embedded card only: start with the credits text hidden (click the "i" to show it)
+      if (embedded) {
+        const attrib = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+        if (attrib) {
+          attrib.classList.remove('maplibregl-compact-show');
+          attrib.removeAttribute('open');
+        }
+      }
 
-<!-- Modal to display full-size image -->
-    <div id="modal" class="modal">
-        <span class="close-btn">&times;</span>
-        <img class="modal-content" id="modal-img" alt="Full-size map">
-    </div>
+      // Layers are added from the bottom of the stack to the top:
+      // roads < water lines < pump stations < tanks
 
+      // ---- 1. Roads (thin, gray) ----
+      map.addSource('roads', { type: 'geojson', data: DATA + 'Coquitlam_Roads.geojson' });
+      map.addLayer({
+        id: 'roads-line', type: 'line', source: 'roads',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#808080',
+          'line-width': ['interpolate', ['linear'], ['zoom'],
+            10, 0.3 * k,
+            14, 0.7 * k,
+            18, 1.4 * k]
+        }
+      });
 
+      // ---- 2. Water lines: colored and sized by main_size, decommissioned mains hidden ----
+      map.addSource('water', { type: 'geojson', data: DATA + 'Coquitlam_Water_Lines.geojson' });
+      map.addLayer({
+        id: 'water-lines', type: 'line', source: 'water',
+        filter: ['all',
+          // QGIS drops rows where status or main_size is empty, so this does too
+          ['!=', ['typeof', ['get', 'status']], 'null'],
+          ['!=', ['typeof', ['get', 'main_size']], 'null'],
+          ['!=', ['get', 'status'], 'DECOMMISIONED'],
+          ['>=', cls, 0]
+        ],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': byClass(colors),
+          'line-width': ['interpolate', ['linear'], ['zoom'],
+            10, widthAt(0.5),
+            14, widthAt(1),
+            18, widthAt(2.2)]
+        }
+      });
 
+      // ---- 3. Pump stations: larger orange dots ----
+      map.addSource('pumps', { type: 'geojson', data: DATA + 'Coquitlam_Pumps.geojson' });
+      map.addLayer({
+        id: 'pumps', type: 'circle', source: 'pumps',
+        paint: {
+          'circle-color': '#e8702a',
+          'circle-radius': 8 * k,
+          'circle-stroke-color': '#6b3a1a',
+          'circle-stroke-width': 1.5 * k
+        }
+      });
 
-    <!-- Contact Section -->
-    <section id="contact">
-        <div class="contact-container">
-            <div class="contact-form">
-                <h2>Connect With Us</h2>
-            <form 
-                id="contact-form" 
-                method="POST" 
-                action="https://formspree.io/f/mrbborog">
-                
-                <label for="name">Name <span>*</span></label>
-                <input type="text" id="name" name="name" required>
-                
-                <label for="email">Email <span>*</span></label>
-                <input type="email" id="email" name="email" required>
-                
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone">
-                
-                <label for="message">Message</label>
-                <textarea id="message" name="message"></textarea>
-                
-                <button type="submit" class="btn">Submit</button>
-            </form>
+      // ---- 4. Tanks: smaller purple dots, drawn on top of the pump stations ----
+      map.addSource('tanks', { type: 'geojson', data: DATA + 'Coquitlam_Tanks.geojson' });
+      map.addLayer({
+        id: 'tanks', type: 'circle', source: 'tanks',
+        paint: {
+          'circle-color': '#8b7fc7',
+          'circle-radius': 4.5 * k,
+          'circle-stroke-color': '#3d3566',
+          'circle-stroke-width': 1 * k
+        }
+      });
 
-                <!-- Placeholder for the success message -->
-                <div id="success-message" style="display:none; text-align: center;">
-                    <h2>Submission Successful!</h2>
-                    <p>Thank you for reaching out to us. We will get back to you shortly.</p>
-                    <button type="submit" onclick="resetForm()">Submit Another Response</button>
-                </div>
-            </div>
-
-            <div class="contact-info">
-                <h3>Get in Touch</h3>
-                <p><strong>Email:</strong> ben@totalmapsolutions.com</p>
-                <p><strong>Location:</strong>  Palo Alto, California</p>
-            </div>
-        </div>
-    </section>
-
-
-    <footer>
-        <p>&copy; 2026 Total Map Solutions. All Rights Reserved.</p>
-    </footer>
-
-    <script src="script.js"></script>
+      // ---- Popups and pointer cursor (tanks and pump stations only) ----
+      const labels = { tanks: 'Water Tank', pumps: 'Pumping Station' };
+      ['tanks', 'pumps'].forEach(layer => {
+        map.on('click', layer, (e) => {
+          const props = e.features[0].properties;
+          new maplibregl.Popup()
+            .setLngLat(e.lngLat)
+            .setHTML(`<strong>${props.name || labels[layer]}</strong>`)
+            .addTo(map);
+        });
+        map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer');
+        map.on('mouseleave', layer, () => map.getCanvas().style.cursor = '');
+      });
+    });
+  </script>
 </body>
-
 </html>
