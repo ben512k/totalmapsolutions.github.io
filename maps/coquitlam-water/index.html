@@ -206,7 +206,13 @@
     map.addControl(new maplibregl.NavigationControl());
 
     // Credits ("i" button): forced compact when embedded, normal default when full screen
-    map.addControl(new maplibregl.AttributionControl({ compact: embedded ? true : undefined }));
+    map.addControl(new maplibregl.AttributionControl({
+  compact: embedded ? true : undefined,
+  customAttribution: [
+    'Water data: <a href="https://www.coquitlam.ca/894/Open-Government-Licence" target="_blank">City of Coquitlam</a>, contains information licensed under the Open Government Licence – British Columbia',
+    'Roads: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+  ]
+}));
 
     // If a data file can't be loaded (for example a failed or cancelled
     // GitHub Pages build), say which one instead of silently showing nothing
