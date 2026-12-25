@@ -33,12 +33,15 @@
     #status.error { background: #fde8e8; color: #9b1c1c; }
     #status.hidden { display: none; }
 
-    /* Legend: white box, thick black border, bold headings (bottom left, near the bottom edge) */
+    /* Legend: white box, thick black border, bold headings (bottom left, near the bottom edge).
+       The whole legend is shrunk with one scale() so every proportion inside stays the same. */
     .legend {
       position: absolute; bottom: 8px; left: 12px; z-index: 1;
       background: #fff; padding: 8px 14px 8px 10px;
       border: 3px solid #000; border-radius: 4px;
       font: 600 14px 'Open Sans', sans-serif;
+      transform-origin: bottom left;
+      transform: scale(0.8);
     }
     .legend .heading {
       display: block; font: 800 17px/1.2 'Open Sans', sans-serif; margin: 6px 0 3px;
@@ -66,13 +69,12 @@
       background: #e8702a;
     }
 
-    /* Shrink the legend when the map is small (like inside the website cards) */
-    .legend { transform-origin: bottom left; }
+    /* Shrink the legend further when the map is small (like inside the website cards) */
     @media (max-width: 820px) {
-      .legend { transform: scale(0.75); bottom: 6px; left: 8px; }
+      .legend { transform: scale(0.6); bottom: 6px; left: 8px; }
     }
     @media (max-width: 520px) {
-      .legend { transform: scale(0.6); bottom: 5px; left: 6px; }
+      .legend { transform: scale(0.48); bottom: 5px; left: 6px; }
     }
   </style>
 </head>
@@ -82,14 +84,14 @@
   <div id="status">Loading map data...</div>
   <div class="legend">
     <span class="heading">Water Line Diameter:</span>
-    <div class="row"><span class="sw"><span class="line thin"  style="background:#6cb56d"></span></span>Under 10 cm</div>
+    <div class="row"><span class="sw"><span class="line thin"  style="background:#6cb56d"></span></span>&lt;10 cm</div>
     <div class="row"><span class="sw"><span class="line thin"  style="background:#1e7d43"></span></span>10 cm</div>
     <div class="row"><span class="sw"><span class="line thin"  style="background:#4a90e2"></span></span>15 cm</div>
     <div class="row"><span class="sw"><span class="line thin"  style="background:#0e4d8c"></span></span>20 cm</div>
     <div class="row"><span class="sw"><span class="line thick" style="background:#6cb56d"></span></span>25 cm</div>
     <div class="row"><span class="sw"><span class="line thick" style="background:#1e7d43"></span></span>30 cm</div>
     <div class="row"><span class="sw"><span class="line thick" style="background:#4a90e2"></span></span>35 cm</div>
-    <div class="row"><span class="sw"><span class="line thick" style="background:#0e4d8c"></span></span>40 cm and larger</div>
+    <div class="row"><span class="sw"><span class="line thick" style="background:#0e4d8c"></span></span>&ge;40 cm</div>
     <span class="heading">Other Features:</span>
     <div class="row"><span class="sw"><span class="tank"></span></span>Tanks</div>
     <div class="row"><span class="sw"><span class="pump"></span></span>Pumping Stations</div>
@@ -116,14 +118,14 @@
 
     // ---- Water line symbology, copied from the QGIS rules ----
     // main_size is the pipe diameter in millimetres:
-    //   class 0: main_size < 100    "Under 10 cm"
+    //   class 0: main_size < 100    "<10 cm"
     //   class 1: main_size = 100    "10 cm"
     //   class 2: main_size = 150    "15 cm"
     //   class 3: main_size = 200    "20 cm"
     //   class 4: main_size = 250    "25 cm"
     //   class 5: main_size = 300    "30 cm"
     //   class 6: main_size = 350    "35 cm"
-    //   class 7: main_size >= 400   "40 cm and larger"
+    //   class 7: main_size >= 400   ">40 cm"
     // Mains with an empty status or main_size are not drawn, same as in QGIS.
     // A main_size that matches no rule (like 125) is not drawn either.
     const n = ['to-number', ['get', 'main_size'], 0];
